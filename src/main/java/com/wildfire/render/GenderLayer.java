@@ -101,11 +101,13 @@ public class GenderLayer<S extends BipedEntityRenderState, M extends BipedEntity
 		if(entityConfigState == null) return;
 
 		try {
-			if(!setupRender(state, entityConfigState)) return;
+			M model = getContextModel();
+
+			if(!setupRender(state, model, entityConfigState)) return;
 			int overlay = LivingEntityRenderer.getOverlay(state, 0);
 
 			//noinspection CodeBlock2Expr
-			renderSides(state, getContextModel(), matrixStack, side -> {
+			renderSides(state, model, matrixStack, side -> {
 				renderBreast(state, matrixStack, queue, overlay, side);
 			});
 		} catch(Exception e) {
@@ -119,8 +121,14 @@ public class GenderLayer<S extends BipedEntityRenderState, M extends BipedEntity
 	 * @return {@code true} if rendering should continue
 	 */
 	@SuppressWarnings("BooleanMethodIsAlwaysInverted")
-	protected boolean setupRender(S entityState, GenderRenderState genderState) {
+	protected boolean setupRender(S entityState, M model, GenderRenderState genderState) {
 		if(!ClientConfig.RENDER_BREASTS) return false;
+
+		// Hide breasts if there is no body visible (better compatibility with other body-modification mods)
+		ModelPart body = model.body;
+		if(!body.visible) {
+			return false;
+		}
 
 		armorStack = entityState.equippedChestStack;
 		//Note: When the stack is empty the helper will fall back to an implementation that returns the proper data

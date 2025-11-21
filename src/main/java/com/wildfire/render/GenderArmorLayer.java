@@ -117,13 +117,15 @@ public class GenderArmorLayer<S extends BipedEntityRenderState, M extends BipedE
 		if(layers.isEmpty()) return;
 
 		try {
-			if(!setupRender(state, this.genderRenderState)) return;
+			M model = getContextModel();
+
+			if(!setupRender(state, model, this.genderRenderState)) return;
 			if(state instanceof ArmorStandEntityRenderState && !genderArmor.armorStandsCopySettings()) return;
 
 			int color = DyedColorComponent.getColor(chestplate, 0);
 			boolean glint = chestplate.hasGlint();
 
-			renderSides(state, getContextModel(), matrixStack, side -> {
+			renderSides(state, model, matrixStack, side -> {
 				// TODO is there still a need to allow for overriding the armor texture identifier?
 				layers.forEach(layer -> {
 					int layerColor = EquipmentRenderer.getDyeColor(layer, color);
